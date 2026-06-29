@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Mikayla's Auto-Drain",
+  "version": "1.2.3",
+  "description": "Auto-drain extension for Mikayla's Throne",
+  "permissions": ["tabs", "scripting", "activeTab", "storage", "offscreen"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": ["https://throne.com/*"],
+  "icons": {
+    "16": "icons/icon.png",
+    "32": "icons/icon.png",
+    "48": "icons/icon.png",
+    "128": "icons/icon.png"
+  },
+  "action": {
+    "default_title": "Mikayla's Auto-Drain~",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon.png",
+      "32": "icons/icon.png",
+      "48": "icons/icon.png",
+      "128": "icons/icon.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://throne.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

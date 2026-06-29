@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Mikayla's Auto Drain Controls</title>
+  <style>
+    :root {
+      --bg: #071121;
+      --panel: #0d1b33;
+      --accent: #3bb5f7;
+      --accent-deep: #0a7fd6;
+      --txt: #e6f3ff;
+      --muted: #9ec7ea;
+      --border: rgba(59,181,247,.15);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    body {
+      padding: 16px;
+      color: var(--txt);
+      background: var(--bg);
+      min-width: 370px;
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    /* Header */
+    h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: .3px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 2px;
+      white-space: nowrap;
+    }
+
+    /* Toggle rows */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0;
+    }
+    .row + .row { border-top: 1px solid var(--border); }
+
+    .label { display: flex; flex-direction: column; gap: 2px; }
+    .label b { font-size: 13.5px; font-weight: 600; }
+    .label span { font-size: 12px; color: var(--muted); }
+
+    /* Toggle switch */
+    .switch {
+      width: 40px; height: 22px;
+      border-radius: 11px;
+      position: relative;
+      background: #1a2d4a;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background .2s ease;
+      padding: 0;
+    }
+    .knob {
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: #7a8ba5;
+      transition: left .2s ease, background .2s ease;
+    }
+    .switch.on { background: var(--accent-deep); }
+    .switch.on .knob { left: 21px; background: #fff; }
+
+    /* Section */
+    .section {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .section > .label { margin-bottom: 10px; }
+
+    /* Gift list */
+    ul.gifts {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(59,181,247,.2) transparent;
+    }
+    ul.gifts::-webkit-scrollbar { width: 5px; }
+    ul.gifts::-webkit-scrollbar-thumb { background: rgba(59,181,247,.2); border-radius: 4px; }
+
+    .gift {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(10,23,48,.6);
+      transition: border-color .15s;
+    }
+    .gift:hover { border-color: rgba(59,181,247,.35); }
+    .gift .name { font-weight: 600; font-size: 13px; }
+    .gift .small { font-size: 11px; color: var(--muted); }
+
+    /* Radio & checkbox */
+    .radio, .check {
+      width: 16px; height: 16px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    /* Button */
+    .btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(180deg, var(--accent-deep), var(--accent));
+      color: #00233d;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .02em;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: .9; }
+    .btn:active { opacity: .8; }
+
+    /* Footer */
+    .foot {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Mikayla's Auto Drain</h1>
+
+    <div class="row">
+      <div class="label">
+        <b>Extreme Mode</b>
+        <span>Lock in, you don't leave until I say</span>
+      </div>
+      <div id="switch-extreme" class="switch"><div class="knob"></div></div>
+    </div>
+
+    <div class="row" id="row-random" style="display:none;">
+      <div class="label">
+        <b>Random Mode</b>
+        <span>Choose randomly from eligible gifts</span>
+      </div>
+      <div id="switch-random" class="switch"><div class="knob"></div></div>
+    </div>
+
+    <div class="section" id="section-gifts" style="display:none;">
+      <div class="label">
+        <b>Gifts</b>
+        <span>Pick default, and which are eligible for Random Mode</span>
+      </div>
+
+      <ul id="gift-list" class="gifts"></ul>
+      <div class="hint">Radio = selected gift when Random Mode is OFF.<br>Checkbox = eligible for Random Mode.</div>
+    </div>
+
+    <button id="btn-save" class="btn">Save & Apply</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
